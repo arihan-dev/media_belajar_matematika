@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../helpers/audio_helper.dart';
 import '../core/pecahan_helper.dart';
+import '../helpers/user_data.dart';
 
 class MateriKaliScreen extends StatefulWidget {
   const MateriKaliScreen({super.key});
@@ -10,6 +11,7 @@ class MateriKaliScreen extends StatefulWidget {
 }
 
 class _MateriKaliScreenState extends State<MateriKaliScreen> {
+  final DateTime _waktuMasuk = DateTime.now();
   int p1 = 1, y1 = 2; // Biru
   int p2 = 2, y2 = 3; // Kuning
 
@@ -119,14 +121,67 @@ class _MateriKaliScreenState extends State<MateriKaliScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       child: Row(
         children: [
-          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI JEJAK HEWAN BIRU YANG KENYAL ---
+          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI DENGAN SILENT DETECTOR ---
           TombolKenyal(
-            onPressed: () => Navigator.pop(context),
+            label: "Materi",
+            onPressed: () async {
+              // 1. Hitung berapa detik anak berada di dalam lab perkalian ini
+              int durasiBelajar = DateTime.now().difference(_waktuMasuk).inSeconds;
+
+              // 2. Cek apakah gerbang Materi Pembagian (Materi 6) masih terkunci
+              bool belumTerbuka = UserData.isMateriUnlocked('materi_bagi_screen') == false;
+
+              // 3. Jika sudah bereksperimen minimal 60 detik dan gerbang berikutnya masih tergembok
+              if (durasiBelajar >= 60 && belumTerbuka) {
+                
+                // Sukses! Buka gerbang Materi 6 (Pembagian)
+                await UserData.unlockNextMateri('materi_bagi_screen');
+                await UserData.updateProgres('materi_kali_screen');
+
+                // Tampilkan pop-up dialog ilmuwan cilik yang sukses mengalikan pecahan
+                if (context.mounted) {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => AlertDialog(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      backgroundColor: Colors.blue.shade50,
+                      title: const Text("Ilmuwan Cilik Hebat! 🧪🎉", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w900, color: Colors.blue)),
+                      content: const Text(
+                        "Kamu sukses melipatgandakan porsi pecahan di dalam laboratorium!\n\nGerbang Materi 6: 'Pembagian Pecahan' sekarang resmi TERBUKA! 🔓", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700, color: Colors.black87, height: 1.4)
+                      ),
+                      actions: [
+                        Center(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.blue, 
+                              shape: const StadiumBorder(),
+                              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12)
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context); // Tutup dialog pop-up
+                              Navigator.pop(context); // Kembali ke Peta Materi dengan gembok menyala ceria
+                            },
+                            child: const Text("LANJUT PETUALANGAN!", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
+                          ),
+                        )
+                      ],
+                    ),
+                  );
+                }
+              } else {
+                // Jika waktu belum genap 60 detik, langsung biarkan keluar biasa tanpa gembok baru
+                Navigator.pop(context);
+              }
+            },
             child: Container(
               padding: const EdgeInsets.all(12), // Area sentuh hitbox luas anti meleset
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                // Menggunakan gelembung biru muda jeli pastel transparan
                 color: Colors.blue.shade100.withOpacity(0.6),
                 boxShadow: [
                   BoxShadow(
@@ -141,9 +196,11 @@ class _MateriKaliScreenState extends State<MateriKaliScreen> {
           ),
           
           const Expanded(
-            child: Text("LAB PERKALIAN", 
+            child: Text(
+              "LAB PERKALIAN", 
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.blue, letterSpacing: 2)),
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.blue, letterSpacing: 2, fontFamily: 'Quicksand'),
+            ),
           ),
           // Balancer sisi kanan agar tulisan judul berdiri presisi lurus di tengah layar
           const SizedBox(width: 50),

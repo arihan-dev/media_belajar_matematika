@@ -6,6 +6,7 @@ import 'game_menu_screen.dart';
 import 'materi_screen.dart';
 import 'kuis_screen.dart';
 import 'profil_screen.dart';
+import 'panduan_screen.dart'; // --- INTEGRASI: IMPORT HALAMAN PANDUAN BARU ---
 
 class MainMenu extends StatefulWidget {
   const MainMenu({super.key});
@@ -83,7 +84,7 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                 children: [
                   const Text(
                     "Ari Handoyo",
-                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.blue),
+                    style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Colors.blue, fontFamily: 'Quicksand'),
                   ),
                   const SizedBox(height: 5),
                   Container(
@@ -94,14 +95,14 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                     ),
                     child: const Text(
                       "Creative Developer",
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.blue),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.blue, fontFamily: 'Quicksand'),
                     ),
                   ),
                   const SizedBox(height: 15),
                   const Divider(),
                   
-                  _buildInfoRow(Icons.school_rounded, "Teknik Informatika"),
-                  _buildInfoRow(Icons.location_city_rounded, "Universitas Islam Balitar"),
+                  _buildInfoRow(Icons.computer_rounded, "Informatics and Computer Technology"),
+                  _buildInfoRow(Icons.location_city_rounded, "Blitar City, East Java"),
                   
                   const SizedBox(height: 10),
                   const Divider(),
@@ -110,7 +111,7 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                     alignment: Alignment.center,
                     child: Text(
                       "Hubungi Saya:",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.grey.shade700),
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Colors.grey.shade700, fontFamily: 'Quicksand'),
                     ),
                   ),
                   const SizedBox(height: 5),
@@ -133,7 +134,8 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                         fontStyle: FontStyle.italic, 
                         fontSize: 12, 
                         color: Colors.orange,
-                        fontWeight: FontWeight.w600
+                        fontWeight: FontWeight.w600,
+                        fontFamily: 'Quicksand'
                       ),
                     ),
                   ),
@@ -152,7 +154,7 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                   elevation: 5,
                 ),
-                child: const Text("Tutup", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                child: const Text("Tutup", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, fontFamily: 'Quicksand')),
               ),
             )
           ],
@@ -169,7 +171,7 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
         children: [
           Icon(icon, size: 16, color: Colors.grey.shade600),
           const SizedBox(width: 8),
-          Text(text, style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w500)),
+          Text(text, style: TextStyle(color: Colors.grey.shade700, fontWeight: FontWeight.w500, fontFamily: 'Quicksand')),
         ],
       ),
     );
@@ -185,7 +187,7 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
           const SizedBox(width: 10),
           SelectableText( 
             text, 
-            style: TextStyle(color: Colors.grey.shade900, fontWeight: FontWeight.bold, fontSize: 13)
+            style: TextStyle(color: Colors.grey.shade900, fontWeight: FontWeight.bold, fontSize: 13, fontFamily: 'Quicksand')
           ),
         ],
       ),
@@ -195,7 +197,6 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // --- TOMBOL INFO DI POJOK KIRI BAWAH ---
       floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: FloatingActionButton(
         onPressed: () => _showAboutDialog(context),
@@ -287,7 +288,7 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
             ),
           ),
 
-          // --- UPGRADE SENSASIONAL: TOMBOL EXIT GELEMBUNG JELI MERAH YANG KENYAL ---
+          // 5. TOMBOL EXIT Merah
           Positioned(
             top: 40,
             right: 20,
@@ -299,26 +300,25 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                   context: context,
                   builder: (context) => AlertDialog(
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
-                    title: const Text("Keluar Aplikasi?", style: TextStyle(fontWeight: FontWeight.bold)),
-                    content: const Text("Apakah kamu yakin ingin menyudahi petualangan matematika ini?"),
+                    title: const Text("Keluar Aplikasi?", style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
+                    content: const Text("Apakah kamu yakin ingin menyudahi petualangan matematika ini?", style: TextStyle(fontFamily: 'Quicksand')),
                     actions: [
                       TextButton(
                         onPressed: () => Navigator.pop(context),
-                        child: const Text("TIDAK", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold)),
+                        child: const Text("TIDAK", style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
                       ),
                       TextButton(
                         onPressed: () => SystemNavigator.pop(),
-                        child: const Text("YA, KELUAR", style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold)),
+                        child: const Text("YA, KELUAR", style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
                       ),
                     ],
                   ),
                 );
               },
               child: Container(
-                padding: const EdgeInsets.all(12), // Hitbox luas pas di jempol
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  // Warna merah pastel transparan, menyatu manis dengan langit
                   color: Colors.red.shade100.withOpacity(0.6),
                   boxShadow: [
                     BoxShadow(
@@ -377,6 +377,15 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                     padding: const EdgeInsets.symmetric(horizontal: 25, vertical: 10),
                     physics: const BouncingScrollPhysics(),
                     children: [
+                      // --- UPGRADE UTAMA: TOMBOL PANDUAN AKADEMIK KHUSUS REVISI DOSEN ---
+                      _buildAdventureButton(
+                        context,
+                        "Panduan Aplikasi",
+                        "Buku Petunjuk & Kurikulum",
+                        'assets/images/guide_icon.png',
+                        Colors.indigo.shade400,
+                        const PanduanScreen(),
+                      ),
                       _buildAdventureButton(
                         context,
                         "Ayo Belajar!",
@@ -453,8 +462,8 @@ class _MainMenuState extends State<MainMenu> with SingleTickerProviderStateMixin
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
-                        Text(subtitle, style: const TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500)),
+                        Text(title, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color, fontFamily: 'Quicksand')),
+                        Text(subtitle, style: const TextStyle(fontSize: 13, color: Colors.grey, fontWeight: FontWeight.w500, fontFamily: 'Quicksand')),
                       ],
                     ),
                     const Icon(Icons.arrow_forward_ios, color: Colors.grey, size: 18),
@@ -499,7 +508,7 @@ class TombolKenyal extends StatefulWidget {
     super.key, 
     required this.child, 
     required this.onPressed,
-    this.label = "Kembali", // Bawaan default jika tidak diisi
+    this.label = "Kembali", 
   });
 
   @override
@@ -542,17 +551,13 @@ class _TombolKenyalState extends State<TombolKenyal> with SingleTickerProviderSt
       onTapCancel: () => _controller.reverse(),
       child: Transform.scale(
         scale: _scale,
-        // --- KUNCI RAHSIA: Pakai Stack agar Teks melayang tanpa merusak tinggi baris ---
         child: Stack(
           alignment: Alignment.topCenter,
-          clipBehavior: Clip.none, // Memperbolehkan teks keluar dari batas boks
+          clipBehavior: Clip.none, 
           children: [
-            // 1. Ini bulatan gelembung jeli kamu (menjadi patokan tinggi Row utama)
             widget.child, 
-            
-            // 2. Ini teks label yang dipaksa melayang di bawah lingkaran
             Positioned(
-              bottom: -16, // Didorong ke bawah lingkaran sejauh 16 piksel
+              bottom: -16, 
               child: Text(
                 widget.label.toUpperCase(),
                 style: TextStyle(
@@ -560,7 +565,7 @@ class _TombolKenyalState extends State<TombolKenyal> with SingleTickerProviderSt
                   fontWeight: FontWeight.w900,
                   color: Colors.grey.shade600,
                   letterSpacing: 0.5,
-                  // Memberikan efek bayangan halus agar tulisan tetap terbaca jelas di background gradasi
+                  fontFamily: 'Quicksand',
                   shadows: const [
                     Shadow(color: Colors.white, blurRadius: 2, offset: Offset(1, 1))
                   ],

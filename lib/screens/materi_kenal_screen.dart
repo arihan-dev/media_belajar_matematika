@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-import 'materi_banding_screen.dart'; 
+import 'materi_banding_screen.dart';
+import '../helpers/user_data.dart';
 
 class MateriKenalScreen extends StatefulWidget {
   const MateriKenalScreen({super.key});
@@ -11,6 +12,7 @@ class MateriKenalScreen extends StatefulWidget {
 
 class _MateriKenalScreenState extends State<MateriKenalScreen> {
   final ScrollController _scrollController = ScrollController();
+  final DateTime _waktuMasuk = DateTime.now();
 
   @override
   Widget build(BuildContext context) {
@@ -126,14 +128,66 @@ class _MateriKenalScreenState extends State<MateriKenalScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       child: Row(
         children: [
-          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI BURUNG PINK YANG KENYAL ---
+          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI DENGAN SILENT DETECTOR ---
           TombolKenyal(
-            onPressed: () => Navigator.pop(context),
+            label: "Materi",
+            onPressed: () async {
+              // 1. Hitung berapa detik anak sudah berada di dalam halaman ini
+              int durasiBelajar = DateTime.now().difference(_waktuMasuk).inSeconds;
+
+              // 2. Cek apakah sudah memenuhi syarat membaca (misal 60 detik)
+              // Dan pastikan juga kalau materi berikutnya memang belum pernah terbuka
+              if (durasiBelajar >= 60 && !UserData.isMateriUnlocked('materi_banding_screen')) {
+                
+                // Sukses! Tembak database lokal untuk membuka gerbang Materi 2
+                await UserData.unlockNextMateri('materi_banding_screen');
+                await UserData.updateProgres('materi_kenal_screen');
+
+                // Tampilkan dialog pop-up apresiasi sebelum benar-benar keluar
+                if (context.mounted) {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => AlertDialog(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      backgroundColor: Colors.pink.shade50,
+                      title: const Text("Hore! Hebat Sekali 🎉", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w900, color: Colors.pink)),
+                      content: const Text(
+                        "Kamu sudah berhasil memahami konsep awal pecahan! \n\nGerbang Materi 2: 'Banding & Urut' sekarang resmi TERBUKA! 🔓", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700, color: Colors.black87, height: 1.4)
+                      ),
+                      actions: [
+                        Center(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.pink, 
+                              shape: const StadiumBorder(),
+                              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12)
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context); // Tutup pop up dialog
+                              Navigator.pop(context); // Pulang ke Peta Materi
+                            },
+                            child: const Text("YUK LANJUT!", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
+                          ),
+                        )
+                      ],
+                    ),
+                  );
+                }
+              } else {
+                // Jika waktu belajar belum cukup, atau materi memang sudah terbuka sebelumnya,
+                // Langsung pop keluar biasa tanpa memunculkan dialog pop-up lagi.
+                Navigator.pop(context);
+              }
+            },
             child: Container(
               padding: const EdgeInsets.all(12), // Area klik jempol luas
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                // Menggunakan warna pink pastel transparan jeli bubble
                 color: Colors.pink.shade100.withOpacity(0.6),
                 boxShadow: [
                   BoxShadow(
@@ -143,7 +197,6 @@ class _MateriKenalScreenState extends State<MateriKenalScreen> {
                   )
                 ],
               ),
-              // Burung lucu pemandu petualangan awal
               child: Icon(Icons.pets_rounded, color: Colors.pink.shade800, size: 26),
             ),
           ),
@@ -152,10 +205,9 @@ class _MateriKenalScreenState extends State<MateriKenalScreen> {
             child: Text(
               "MENGENAL PECAHAN",
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.pink, letterSpacing: 1.2),
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.pink, letterSpacing: 1.2, fontFamily: 'Quicksand'),
             ),
           ),
-          // Balancer agar posisi teks judul tetap simetris tepat di tengah layar
           const SizedBox(width: 50),
         ],
       ),

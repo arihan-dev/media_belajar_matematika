@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../helpers/audio_helper.dart';
+import '../helpers/user_data.dart';
 
 enum ModelVisual { kue, coklat, gelas }
 
@@ -12,6 +13,7 @@ class MateriBandingScreen extends StatefulWidget {
 }
 
 class _MateriBandingScreenState extends State<MateriBandingScreen> with SingleTickerProviderStateMixin {
+  final DateTime _waktuMasuk = DateTime.now();
   late TabController _tabController;
   ModelVisual modelTerpilih = ModelVisual.kue;
 
@@ -113,17 +115,68 @@ class _MateriBandingScreenState extends State<MateriBandingScreen> with SingleTi
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       child: Row(
         children: [
-          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI RUMAH ORANGE YANG KENYAL ---
+          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI DENGAN SILENT DETECTOR ---
           TombolKenyal(
-            onPressed: () {
-              AudioHelper.playBGM('bgm_materi.mp3');
-              Navigator.pop(context);
+            label: "Materi",
+            onPressed: () async {
+              // 1. Hitung berapa detik anak sudah berada di dalam halaman lab ini
+              int durasiBelajar = DateTime.now().difference(_waktuMasuk).inSeconds;
+
+              // 2. Cek status gembok materi ke-3 (Penjumlahan) apakah masih terkunci
+              bool belumTerbuka = UserData.isMateriUnlocked('materi_tambah_screen') == false;
+
+              // 3. Jika sudah 60 detik dan materi ke-3 memang belum pernah terbuka
+              if (durasiBelajar >= 60 && belumTerbuka) {
+                
+                // Sukses! Tembak database lokal untuk membuka gerbang Materi 3
+                await UserData.unlockNextMateri('materi_tambah_screen');
+                await UserData.updateProgres('materi_banding_screen');
+
+                // Tampilkan dialog pop-up apresiasi detektif cilik sebelum keluar
+                if (context.mounted) {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => AlertDialog(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      backgroundColor: Colors.orange.shade50,
+                      title: const Text("Detektif Hebat! 🕵️‍♂️🎉", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w900, color: Colors.orange)),
+                      content: const Text(
+                        "Kamu sukses menguasai rahasia membandingkan dan mengurutkan pecahan!\n\nGerbang Materi 3: 'Penjumlahan' sekarang resmi TERBUKA! 🔓", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700, color: Colors.black87, height: 1.4)
+                      ),
+                      actions: [
+                        Center(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.orange, 
+                              shape: const StadiumBorder(),
+                              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12)
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context); // Tutup dialog pop up
+                              Navigator.pop(context); // Pulang ke Peta Materi
+                            },
+                            child: const Text("SIAP, LANJUTKAN!", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
+                          ),
+                        )
+                      ],
+                    ),
+                  );
+                }
+              } else {
+                // Jika waktu belum cukup atau materi emang sudah terbuka, langsung keluar biasa
+                AudioHelper.playBGM('bgm_materi.mp3');
+                Navigator.pop(context);
+              }
             },
             child: Container(
               padding: const EdgeInsets.all(12), // Area sentuh hitbox luas anti meleset
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                // Menggunakan corak orange pastel transparan layaknya bodi jeli jello
                 color: Colors.orange.shade100.withOpacity(0.6),
                 boxShadow: [
                   BoxShadow(
@@ -141,7 +194,7 @@ class _MateriBandingScreenState extends State<MateriBandingScreen> with SingleTi
             child: Text(
               "LAB PECAHAN",
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.orange, letterSpacing: 2),
+              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.orange, letterSpacing: 2, fontFamily: 'Quicksand'),
             ),
           ),
           // Balancer sisi kanan agar tulisan "LAB PECAHAN" berdiri presisi di tengah layar

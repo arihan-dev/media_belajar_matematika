@@ -14,31 +14,22 @@ class UserData {
   static String getSekolah() => _prefs.getString('sekolah') ?? "SD Negeri Sukosewu 1";
 
   // --- Skor Tertinggi (High Score) ---
-  // Tetap menggunakan INT agar bisa dibandingkan matematikanya
   static Future setHighScore(int score) async {
     int current = _prefs.getInt('highscore') ?? 0;
     if (score > current) await _prefs.setInt('highscore', score);
   }
   static int getHighScore() => _prefs.getInt('highscore') ?? 0;
 
-  // --- Riwayat Kuis (Penyimpanan Skor + Tanggal) ---
-  // Sekarang menerima STRING (Contoh: "100|14-05-2026 19:30")
+  // --- Riwayat Kuis ---
   static Future simpanRiwayat(String dataBaru) async {
-    // Menggunakan getStringList agar lebih rapi dan aman dibanding CSV manual
     List<String> riwayat = _prefs.getStringList('riwayat_list') ?? [];
-    
-    // Masukkan data terbaru ke posisi paling atas (index 0)
     riwayat.insert(0, dataBaru);
-    
-    // Batasi penyimpanan maksimal 20 riwayat agar memori tidak bengkak
     if (riwayat.length > 20) {
       riwayat = riwayat.sublist(0, 20);
     }
-    
     await _prefs.setStringList('riwayat_list', riwayat);
   }
 
-  // Mengambil daftar riwayat dalam bentuk List
   static List<String> getRiwayat() {
     return _prefs.getStringList('riwayat_list') ?? [];
   }
@@ -49,6 +40,43 @@ class UserData {
   }
   static bool isSelesai(String materi) => _prefs.getBool('selesai_$materi') ?? false;
 
-  // Fungsi Opsional: Reset Data (Jika dibutuhkan untuk testing)
+  // ========================================================
+  // --- UPGRADE DASHBOARD CERDAS: ANALISIS SALAH JAWAB ---
+  // ========================================================
+  
+  // Fungsi mencatat riwayat bab materi yang salah diketuk anak
+  static Future catatSalahJawab(String kategoriMateri) async {
+    int akumulasiSalah = _prefs.getInt('salah_$kategoriMateri') ?? 0;
+    await _prefs.setInt('salah_$kategoriMateri', akumulasiSalah + 1);
+  }
+
+  // Fungsi mendiagnosis materi apa yang paling banyak salah dijawab
+  static String getMateriPalingLemah() {
+    List<String> daftarBab = ["kenal", "banding", "tambah", "kurang", "kali", "bagi", "desimal"];
+    String babTerlemah = "aman";
+    int skorSalahTertinggi = 0;
+
+    for (String bab in daftarBab) {
+      int jumlahSalah = _prefs.getInt('salah_$bab') ?? 0;
+      if (jumlahSalah > skorSalahTertinggi) {
+        skorSalahTertinggi = jumlahSalah;
+        babTerlemah = bab;
+      }
+    }
+    return babTerlemah;
+  }
+
+  // --- LOGIKA GEMBOK STRATEGIS 7 MATERI ---
+  static bool isMateriUnlocked(String namaFileMateri) {
+    if (namaFileMateri == 'materi_kenal_screen') {
+      return _prefs.getBool('unlock_materi_kenal_screen') ?? true;
+    }
+    return _prefs.getBool('unlock_$namaFileMateri') ?? false;
+  }
+
+  static Future unlockNextMateri(String namaFileMateri) async {
+    await _prefs.setBool('unlock_$namaFileMateri', true);
+  }
+
   static Future clearData() async => await _prefs.clear();
 }

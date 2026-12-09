@@ -1,19 +1,15 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:device_preview/device_preview.dart';
 import 'helpers/user_data.dart';
 import 'screens/splash_screen.dart'; 
 
 void main() async {
+  // Memastikan jembatan native Flutter sudah siap sebelum inisialisasi database
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Mengunci inisialisasi SharedPreferences lokal
   await UserData.init(); 
 
-  runApp(
-    DevicePreview(
-      enabled: !kReleaseMode,
-      builder: (context) => const MediaBelajarPecahan(),
-    ),
-  );
+  runApp(const MediaBelajarPecahan());
 }
 
 class MediaBelajarPecahan extends StatelessWidget {
@@ -22,26 +18,21 @@ class MediaBelajarPecahan extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      useInheritedMediaQuery: true,
-      locale: DevicePreview.locale(context),
+      debugShowCheckedModeBanner: false,
+      title: 'Petualangan Pecahan',
       
-      // UPGRADE: Menggabungkan DevicePreview.appBuilder dengan Penjaga Ukuran Teks (Anti-Melar)
+      // KUNCI UTAMA: Penjaga Ukuran Teks Tetap Aktif Tanpa Beban DevicePreview
       builder: (context, child) {
-        // 1. Jalankan pembentuk UI dari DevicePreview dulu
-        Widget customChild = DevicePreview.appBuilder(context, child);
-        
-        // 2. Bungkus dengan MediaQuery untuk mengunci skala teks agar tidak membesar/mengecil mengikuti OS HP
         return MediaQuery(
+          // Mengunci skala teks agar tidak membesar/mengecil mengikuti pengaturan font di OS Windows/HP
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-          child: customChild,
+          child: child!,
         );
       },
       
-      debugShowCheckedModeBanner: false,
-      title: 'Petualangan Pecahan',
       theme: ThemeData(
         useMaterial3: true,
-        // --- UPGRADE UTAMA: KUNCI FONT KE FILE LOKAL ASSETS ---
+        // KUNCI FONT KE FILE LOKAL ASSETS
         fontFamily: 'Quicksand', 
         primarySwatch: Colors.purple,
       ),

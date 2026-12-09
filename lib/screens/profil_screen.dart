@@ -524,76 +524,166 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   void _showLaporanGuru(BuildContext context, List<String> riwayat) {
+    // Membaca hasil diagnosis materi terlemah siswa
+    String babTerlemah = UserData.getMateriPalingLemah();
+    
+    // Logika penentuan teks rekomendasi cerdas dari asisten robot
+    String teksRekomendasiCerdas = "🎉 Hebat! Si kecil sejauh ini belajar dengan sangat baik dan adonan matematikanya matang sempurna. Pertahankan ya!";
+    Color warnaTemaResep = Colors.teal;
+    
+    if (babTerlemah == "kenal") {
+      teksRekomendasiCerdas = "💡 Analisis Kuis: Si kecil masih sering keliru pada konsep dasar bentuk pecahan. Yuk, ajak membaca kembali materi di menu 'Mengenal Pecahan'!";
+      warnaTemaResep = Colors.pinkAccent;
+    } else if (babTerlemah == "banding") {
+      teksRekomendasiCerdas = "💡 Analisis Kuis: Si kecil agak kesulitan membandingkan porsi makanan. Yuk, dampingi belajar lagi di 'Lab Pecahan (Banding & Urut)'!";
+      warnaTemaResep = Colors.orange;
+    } else if (babTerlemah == "tambah") {
+      teksRekomendasiCerdas = "💡 Analisis Kuis: Si kecil sering keliru saat menyamakan penyebut KPK penjumlahan. Yuk, berlatih lagi di 'Dapur Pecahan'!";
+      warnaTemaResep = Colors.green;
+    } else if (babTerlemah == "kurang") {
+      teksRekomendasiCerdas = "💡 Analisis Kuis: Si kecil kesulitan menghitung sisa pengurangan kue. Yuk, coba eksperimen kembali di 'Toko Sisa Kue'!";
+      warnaTemaResep = Colors.redAccent;
+    } else if (babTerlemah == "kali") {
+      teksRekomendasiCerdas = "💡 Analisis Kuis: Logika kelipatan perkalian pecahan si kecil masih agak bingung. Yuk, tengok resep di 'Lab Perkalian'!";
+      warnaTemaResep = Colors.blue;
+    } else if (babTerlemah == "bagi") {
+      teksRekomendasiCerdas = "💡 Analisis Kuis: Si kecil kesulitan membagi kue sama rata kepada robot. Yuk, main bersama lagi di 'Lab Pembagian'!";
+      warnaTemaResep = Colors.purple;
+    } else if (babTerlemah == "desimal") {
+      teksRekomendasiCerdas = "💡 Analisis Kuis: Si kecil masih bingung mengubah pecahan ke angka koma desimal. Yuk, jalan-jalan kembali ke 'Taman Koma'!";
+      warnaTemaResep = Colors.teal;
+    }
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(35))),
       builder: (context) => Container(
         padding: const EdgeInsets.all(30),
-        height: MediaQuery.of(context).size.height * 0.75,
+        height: MediaQuery.of(context).size.height * 0.85, // Diperluas sedikit agar grafik leluasa
         child: Column(
           children: [
             Container(width: 60, height: 6, decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(10))),
-            const SizedBox(height: 25),
-            const Text("CATATAN BELAJARKU", style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.teal)),
-            const Divider(thickness: 1.5, height: 30),
+            const SizedBox(height: 20),
+            const Text("CATATAN BELAJARKU (MONITOR GURU/ORANG TUA)", 
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: Colors.teal, fontFamily: 'Quicksand')),
+            const Divider(thickness: 1.5, height: 25),
             _buildInfoRow("Nama Siswa", UserData.getNama()),
             _buildInfoRow("Sekolah", UserData.getSekolah()),
+            const SizedBox(height: 15),
+
+            // ==============================================================
+            // ✨ SEKSI UPGRADE 1: BOX DIAGNOSIS REKOMENDASI CERDAS UNTUK ORANG TUA
+            // ==============================================================
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: warnaTemaResep.withOpacity(0.08),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: warnaTemaResep.withOpacity(0.3), width: 2),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.psychology_rounded, color: warnaTemaResep, size: 35),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: Text(
+                      teksRekomendasiCerdas,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Colors.grey.shade800, fontFamily: 'Quicksand', height: 1.3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            
             const SizedBox(height: 20),
+            const Align(
+              alignment: Alignment.centerLeft,
+              child: Text("Perkembangan Grafik Nilai Kuis:", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: Colors.blueGrey, fontFamily: 'Quicksand')),
+            ),
+            const SizedBox(height: 10),
+
+            // AREA GRAFIK BALOK INTERAKTIF
             Expanded(
               child: riwayat.isEmpty
-                  ? const Center(child: Text("Belum ada data nilai kuis."))
+                  ? const Center(child: Text("Belum ada data nilai kuis.", style: TextStyle(fontFamily: 'Quicksand')))
                   : ListView.separated(
                       itemCount: riwayat.length,
+                      physics: const BouncingScrollPhysics(),
                       separatorBuilder: (context, index) => const SizedBox(height: 12),
                       itemBuilder: (context, index) {
                         List<String> data = riwayat[index].split('|');
-                        String skor = data[0];
+                        String skorText = data[0];
                         String waktu = data.length > 1 ? data[1] : "-";
+                        
+                        double skorAngka = double.tryParse(skorText) ?? 0.0;
+                        double persentaseBar = (skorAngka / 100).clamp(0.0, 1.0);
+
+                        // Penentuan warna bar grafik berdasarkan tinggi nilai anak
+                        Color warnaGrafik = Colors.redAccent;
+                        if (skorAngka >= 80) {
+                          warnaGrafik = Colors.teal;
+                        } else if (skorAngka >= 60) {
+                          warnaGrafik = Colors.orange;
+                        }
 
                         return Container(
-                          padding: const EdgeInsets.all(18),
+                          padding: const EdgeInsets.all(15),
                           decoration: BoxDecoration(
-                            color: Colors.teal.shade50, 
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.teal.shade100)
+                            color: Colors.white, 
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: Colors.grey.shade200, width: 2),
+                            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))]
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text("Kuis ke-${riwayat.length - index}", 
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                  const SizedBox(height: 4),
-                                  Row(
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(Icons.access_time, size: 14, color: Colors.teal),
-                                      const SizedBox(width: 5),
-                                      Text(waktu, style: TextStyle(fontSize: 12, color: Colors.teal.shade300)),
+                                      Text("Kuis ke-${riwayat.length - index}", 
+                                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15, fontFamily: 'Quicksand')),
+                                      Text("📅 $waktu", style: TextStyle(fontSize: 11, color: Colors.grey.shade500, fontFamily: 'Quicksand')),
                                     ],
                                   ),
+                                  Text(skorText, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: warnaGrafik, fontFamily: 'Quicksand')),
                                 ],
                               ),
-                              Text(skor, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.teal)),
+                              const SizedBox(height: 10),
+                              
+                              // ==============================================================
+                              // ✨ SEKSI UPGRADE 2: GRAFIK PROGRESS BAR SEBAGAI SUBSTANSI FL_CHART
+                              // ==============================================================
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(10),
+                                child: LinearProgressIndicator(
+                                  value: persentaseBar,
+                                  color: warnaGrafik,
+                                  backgroundColor: warnaGrafik.withOpacity(0.1),
+                                  minHeight: 14,
+                                ),
+                              ),
                             ],
                           ),
                         );
                       },
                     ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 15),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.teal, 
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                  padding: const EdgeInsets.symmetric(vertical: 15)
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  padding: const EdgeInsets.symmetric(vertical: 14)
                 ),
                 onPressed: () => Navigator.pop(context),
-                child: const Text("TUTUP LAPORAN", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                child: const Text("TUTUP LAPORAN GURU", style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontFamily: 'Quicksand', letterSpacing: 0.5)),
               ),
             )
           ],

@@ -6,6 +6,7 @@ class Soal {
   final List<String> pilihan;
   final int jawabanBenar;
   final Map<String, int>? dataVisual; // Untuk menyimpan p dan y jika tipe gambar
+  final String tags;
 
   Soal({
     required this.pertanyaan,
@@ -13,5 +14,6 @@ class Soal {
     required this.pilihan,
     required this.jawabanBenar,
     this.dataVisual,
+    required this.tags,
   });
 }

@@ -18,48 +18,56 @@ class MateriScreen extends StatefulWidget {
 }
 
 class _MateriScreenState extends State<MateriScreen> {
+  // Ditambahkan field 'tag' untuk mencocokkan data kunci unik di memori SharedPreferences
   final List<Map<String, dynamic>> daftarMateri = const [
     {
       "judul": "Mengenal Pecahan",
       "sub": "Apa itu pecahan?",
       "warna": Colors.pinkAccent,
-      "icon": Icons.bakery_dining_rounded
+      "icon": Icons.bakery_dining_rounded,
+      "tag": "materi_kenal_screen"
     },
     {
       "judul": "Banding & Urut",
       "sub": "Mana yang lebih besar?",
       "warna": Colors.orange,
-      "icon": Icons.compare_arrows_rounded
+      "icon": Icons.compare_arrows_rounded,
+      "tag": "materi_banding_screen"
     },
     {
       "judul": "Penjumlahan",
       "sub": "Ayo gabungkan kue!",
       "warna": Colors.green,
-      "icon": Icons.add_circle_rounded
+      "icon": Icons.add_circle_rounded,
+      "tag": "materi_tambah_screen"
     },
     {
       "judul": "Pengurangan",
       "sub": "Sisa kue yang ada",
       "warna": Colors.redAccent,
-      "icon": Icons.remove_circle_rounded
+      "icon": Icons.remove_circle_rounded,
+      "tag": "materi_kurang_screen"
     },
     {
       "judul": "Perkalian",
       "sub": "Kelipatan pecahan",
       "warna": Colors.blue,
-      "icon": Icons.close_rounded
+      "icon": Icons.close_rounded,
+      "tag": "materi_kali_screen"
     },
     {
       "judul": "Pembagian",
       "sub": "Berbagi kue sama rata",
       "warna": Colors.purple,
-      "icon": Icons.safety_divider_rounded
+      "icon": Icons.safety_divider_rounded,
+      "tag": "materi_bagi_screen"
     },
     {
       "judul": "Bilangan Desimal",
       "sub": "Mengenal angka koma",
       "warna": Colors.teal,
-      "icon": Icons.pin_rounded
+      "icon": Icons.pin_rounded,
+      "tag": "materi_desimal_screen"
     },
   ];
 
@@ -71,11 +79,17 @@ class _MateriScreenState extends State<MateriScreen> {
 
   void _navigasi(BuildContext context, int index, Widget screen, String tag) {
     AudioHelper.playSFX('sfx_klik.mp3');
+    // Menyimpan progres tanda centang selesai dibaca
     UserData.updateProgres(tag);
+    
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => screen),
-    );
+    ).then((_) {
+      // --- KUNCI UTAMA: Memicu pemicu muat ulang halaman saat anak kembali dari membaca ---
+      // Hal ini agar gembok materi berikutnya yang baru saja terbuka langsung berubah jadi jeli ceria!
+      setState(() {});
+    });
   }
 
   @override
@@ -132,7 +146,6 @@ class _MateriScreenState extends State<MateriScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       child: Row(
         children: [
-          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI ORANGE KENYAL UNTUK PULANG ---
           TombolKenyal(
             label: "Home",
             onPressed: () {
@@ -140,10 +153,9 @@ class _MateriScreenState extends State<MateriScreen> {
               Navigator.pop(context);
             },
             child: Container(
-              padding: const EdgeInsets.all(12), // Ukuran hitbox luas & pas untuk jempol
+              padding: const EdgeInsets.all(12), 
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                // Menggunakan warna orange pastel transparan agar terasa seperti gelembung air sabun
                 color: Colors.orange.shade100.withOpacity(0.6),
                 boxShadow: [
                   BoxShadow(
@@ -166,10 +178,10 @@ class _MateriScreenState extends State<MateriScreen> {
                 fontWeight: FontWeight.w900,
                 color: Colors.orange,
                 letterSpacing: 1.5,
+                fontFamily: 'Quicksand',
               ),
             ),
           ),
-          // Pengimbang di kanan agar judul "PETA MATERI" posisinya tetap presisi di tengah layar
           const SizedBox(width: 50), 
         ],
       ),
@@ -189,10 +201,14 @@ class _MateriScreenState extends State<MateriScreen> {
     
     final tags = ["kenal", "banding", "tambah", "kurang", "kali", "bagi", "desimal"];
 
+    // --- FIX UTAMA: Cek status gembok materi dari database lokal SharedPreferences ---
+    bool apakahTerbuka = UserData.isMateriUnlocked(item['tag']);
+
     return Container(
       margin: const EdgeInsets.only(bottom: 18),
       child: InkWell(
-        onTap: () => _navigasi(context, index, screens[index], tags[index]),
+        // Jika materi terbuka jalankan navigasi, jika terkunci kembalikan null (klik mati)
+        onTap: apakahTerbuka ? () => _navigasi(context, index, screens[index], tags[index]) : null,
         borderRadius: BorderRadius.circular(25),
         child: Stack(
           alignment: Alignment.centerLeft,
@@ -202,12 +218,18 @@ class _MateriScreenState extends State<MateriScreen> {
               width: double.infinity,
               margin: const EdgeInsets.only(left: 35),
               decoration: BoxDecoration(
-                color: Colors.white,
+                // Jika terkunci, warna diubah menjadi abu-abu kaku yang aman
+                color: apakahTerbuka ? Colors.white : Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(25),
-                border: Border.all(color: item['warna'], width: 3),
+                border: Border.all(
+                  color: apakahTerbuka ? item['warna'] : Colors.grey.shade400, 
+                  width: 3
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: item['warna'].withOpacity(0.2),
+                    color: apakahTerbuka 
+                        ? item['warna'].withOpacity(0.2) 
+                        : Colors.black.withOpacity(0.02),
                     blurRadius: 10,
                     offset: const Offset(0, 5),
                   ),
@@ -228,35 +250,47 @@ class _MateriScreenState extends State<MateriScreen> {
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w900,
-                              color: item['warna'],
+                              color: apakahTerbuka ? item['warna'] : Colors.grey.shade500,
+                              fontFamily: 'Quicksand',
                             ),
                           ),
                           Text(
-                            item['sub'],
-                            style: const TextStyle(
+                            apakahTerbuka ? item['sub'] : "Materi ini masih terkunci 🔒",
+                            style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.bold,
-                              color: Colors.grey,
+                              color: apakahTerbuka ? Colors.grey.shade600 : Colors.grey.shade400,
+                              fontFamily: 'Quicksand',
                             ),
                           ),
                         ],
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded, color: item['warna'], size: 30),
+                    // Jika terbuka beri chevron kanan imut, jika terkunci beri icon gembok padat
+                    Icon(
+                      apakahTerbuka ? Icons.chevron_right_rounded : Icons.lock_rounded, 
+                      color: apakahTerbuka ? item['warna'] : Colors.grey.shade400, 
+                      size: 30
+                    ),
                   ],
                 ),
               ),
             ),
+            // Bulatan Icon Kiri yang ikut menyesuaikan estetika gembok
             Container(
               height: 70,
               width: 70,
               decoration: BoxDecoration(
-                color: item['warna'],
+                color: apakahTerbuka ? item['warna'] : Colors.grey.shade400,
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 4),
                 boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 5)],
               ),
-              child: Icon(item['icon'], color: Colors.white, size: 35),
+              child: Icon(
+                apakahTerbuka ? item['icon'] : Icons.lock_outline_rounded, 
+                color: Colors.white, 
+                size: 35
+              ),
             ),
           ],
         ),
@@ -277,7 +311,7 @@ class TombolKenyal extends StatefulWidget {
     super.key, 
     required this.child, 
     required this.onPressed,
-    this.label = "Kembali", // Bawaan default jika tidak diisi
+    this.label = "Kembali", 
   });
 
   @override
@@ -320,17 +354,13 @@ class _TombolKenyalState extends State<TombolKenyal> with SingleTickerProviderSt
       onTapCancel: () => _controller.reverse(),
       child: Transform.scale(
         scale: _scale,
-        // --- KUNCI RAHSIA: Pakai Stack agar Teks melayang tanpa merusak tinggi baris ---
         child: Stack(
           alignment: Alignment.topCenter,
-          clipBehavior: Clip.none, // Memperbolehkan teks keluar dari batas boks
+          clipBehavior: Clip.none, 
           children: [
-            // 1. Ini bulatan gelembung jeli kamu (menjadi patokan tinggi Row utama)
             widget.child, 
-            
-            // 2. Ini teks label yang dipaksa melayang di bawah lingkaran
             Positioned(
-              bottom: -16, // Didorong ke bawah lingkaran sejauh 16 piksel
+              bottom: -16, 
               child: Text(
                 widget.label.toUpperCase(),
                 style: TextStyle(
@@ -338,7 +368,7 @@ class _TombolKenyalState extends State<TombolKenyal> with SingleTickerProviderSt
                   fontWeight: FontWeight.w900,
                   color: Colors.grey.shade600,
                   letterSpacing: 0.5,
-                  // Memberikan efek bayangan halus agar tulisan tetap terbaca jelas di background gradasi
+                  fontFamily: 'Quicksand',
                   shadows: const [
                     Shadow(color: Colors.white, blurRadius: 2, offset: Offset(1, 1))
                   ],

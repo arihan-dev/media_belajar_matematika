@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../helpers/audio_helper.dart';
 import '../core/pecahan_helper.dart';
+import '../helpers/user_data.dart';
 
 class MateriDesimalScreen extends StatefulWidget {
   const MateriDesimalScreen({super.key});
@@ -10,6 +11,7 @@ class MateriDesimalScreen extends StatefulWidget {
 }
 
 class _MateriDesimalScreenState extends State<MateriDesimalScreen> {
+  final DateTime _waktuMasuk = DateTime.now();
   int pembilang = 1;
   int penyebut = 10; // Fokus pada 10 dan 100
 
@@ -127,14 +129,67 @@ class _MateriDesimalScreenState extends State<MateriDesimalScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
       child: Row(
         children: [
-          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI JEJAK HEWAN TEAL YANG KENYAL ---
+          // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI DENGAN SILENT DETECTOR ---
           TombolKenyal(
-            onPressed: () => Navigator.pop(context),
+            label: "Materi",
+            onPressed: () async {
+              // 1. Hitung berapa detik anak berada di halaman desimal ini
+              int durasiBelajar = DateTime.now().difference(_waktuMasuk).inSeconds;
+
+              // 2. Cek apakah progres materi desimal ini memang belum pernah ditandai selesai
+              bool belumSelesaiTotal = UserData.isMateriUnlocked('materi_desimal_complete') == false;
+
+              // 3. Jika sudah membaca minimal 60 detik dan baru pertama kali menyelesaikan materi ini
+              if (durasiBelajar >= 60 && belumSelesaiTotal) {
+                
+                // Sukses! Tandai di database lokal bahwa seluruh petualangan materi SUDAH TAMAT
+                await UserData.unlockNextMateri('materi_desimal_complete');
+                await UserData.updateProgres('materi_desimal_screen');
+
+                // Tampilkan pop-up selebrasi kelulusan wisuda cilik yang megah
+                if (context.mounted) {
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (context) => AlertDialog(
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      backgroundColor: Colors.teal.shade50,
+                      title: const Text("SELAMAT! KAMU JADI JUARA 🎉🏆", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w900, color: Colors.teal)),
+                      content: const Text(
+                        "Luar biasa! Kamu sudah menyelesaikan seluruh petualangan seru di Lab Pecahan dan Taman Koma!\n\nSekarang kamu resmi menjadi Master Pecahan Cilik! 🌟🎓", 
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontFamily: 'Quicksand', fontWeight: FontWeight.w700, color: Colors.black87, height: 1.4)
+                      ),
+                      actions: [
+                        Center(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.teal, 
+                              shape: const StadiumBorder(),
+                              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12)
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context); // Tutup dialog selebrasi
+                              Navigator.pop(context); // Kembali ke Peta Materi dengan status bintang penuh!
+                            },
+                            child: const Text("LIHAT PRESTASIKU! 🎖️", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
+                          ),
+                        )
+                      ],
+                    ),
+                  );
+                }
+              } else {
+                // Jika waktu belum genap 60 detik, atau sudah pernah tamat sebelumnya, langsung keluar biasa
+                Navigator.pop(context);
+              }
+            },
             child: Container(
               padding: const EdgeInsets.all(12), // Area klik luas anti-meleset
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                // Menggunakan warna teal pastel transparan agar serasi dengan background
                 color: Colors.teal.shade100.withOpacity(0.6),
                 boxShadow: [
                   BoxShadow(
@@ -149,9 +204,11 @@ class _MateriDesimalScreenState extends State<MateriDesimalScreen> {
           ),
           
           const Expanded(
-            child: Text("TAMAN KOMA", 
+            child: Text(
+              "TAMAN KOMA", 
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.teal, letterSpacing: 1.5)),
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.teal, letterSpacing: 1.5, fontFamily: 'Quicksand'),
+            ),
           ),
           // Balancer sisi kanan agar tulisan judul berdiri presisi lurus di tengah layar
           const SizedBox(width: 50),

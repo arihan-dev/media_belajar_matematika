@@ -187,10 +187,34 @@ class _KuisScreenState extends State<KuisScreen> {
   }
 
   void _persiapkanSoal() {
-    var copyBank = List<Soal>.from(bankSoalLengkap);
-    copyBank.shuffle();
+    var seluruhSoal = List<Soal>.from(bankSoalLengkap);
+    
+    // Saring soal berdasarkan kode TAGS mutlak dan status gembok materi
+    List<Soal> soalYangSudahTerbuka = seluruhSoal.where((soal) {
+      if (soal.tags == 'banding') {
+        return UserData.isMateriUnlocked('materi_banding_screen');
+      } else if (soal.tags == 'tambah') {
+        return UserData.isMateriUnlocked('materi_tambah_screen');
+      } else if (soal.tags == 'kurang') {
+        return UserData.isMateriUnlocked('materi_kurang_screen');
+      } else if (soal.tags == 'kali') {
+        return UserData.isMateriUnlocked('materi_kali_screen');
+      } else if (soal.tags == 'bagi') {
+        return UserData.isMateriUnlocked('materi_bagi_screen');
+      } else if (soal.tags == 'desimal') {
+        return UserData.isMateriUnlocked('materi_desimal_screen');
+      }
+      
+      // Jika tags == 'kenal', otomatis selalu true (terbuka sejak awal)
+      return true; 
+    }).toList();
+
+    // Kocok daftar soal yang lolos sensor
+    soalYangSudahTerbuka.shuffle();
+
     setState(() {
-      daftarSoalAktif = copyBank.take(20).toList();
+      // Mengambil 20 soal secara mutlak
+      daftarSoalAktif = soalYangSudahTerbuka.take(20).toList();
     });
   }
 
@@ -198,7 +222,8 @@ class _KuisScreenState extends State<KuisScreen> {
     if (jawabanBenarGa != null) return;
     _timer?.cancel(); // Hentikan hitung mundur durasi kuis saat boks diklik
 
-    bool betulanBenar = index == daftarSoalAktif[nomorSekarang].jawabanBenar;
+    var soal = daftarSoalAktif[nomorSekarang];
+    bool betulanBenar = index == soal.jawabanBenar;
 
     setState(() {
       indexJawabanUser = index;
@@ -208,11 +233,31 @@ class _KuisScreenState extends State<KuisScreen> {
         AudioHelper.playSFX('sfx_benar.mp3');
       } else {
         AudioHelper.playSFX('sfx_salah.mp3');
+        
+        // --- SUNTIKAN INTEGRASI DASHBOARD CERDAS ---
+        // Mendeteksi bab materi soal berdasarkan kata kunci pertanyaannya
+        String babSoalIni = "kenal"; // Default awal
+        String teksPertanyaan = soal.pertanyaan.toLowerCase();
+        
+        if (teksPertanyaan.contains("banding") || teksPertanyaan.contains("urut")) {
+          babSoalIni = "banding";
+        } else if (teksPertanyaan.contains("tambah") || teksPertanyaan.contains("gabung")) {
+          babSoalIni = "tambah";
+        } else if (teksPertanyaan.contains("kurang") || teksPertanyaan.contains("sisa") || teksPertanyaan.contains("ambil")) {
+          babSoalIni = "kurang";
+        } else if (teksPertanyaan.contains("kali") || teksPertanyaan.contains("lipat")) {
+          babSoalIni = "kali";
+        } else if (teksPertanyaan.contains("bagi") || teksPertanyaan.contains("rata")) {
+          babSoalIni = "bagi";
+        } else if (teksPertanyaan.contains("koma") || teksPertanyaan.contains("desimal")) {
+          babSoalIni = "desimal";
+        }
+        
+        // Catat secara senyap ke SharedPreferences
+        UserData.catatSalahJawab(babSoalIni);
       }
     });
 
-    // --- LOGIKA UPGRADE STRATEGIS: JEDA DINAMIS RAMAH ANAK ---
-    // Jika jawaban benar kasih jeda 3 detik, jika salah beri kelonggaran waktu 6 detik
     int durasiJedaWaktu = betulanBenar ? 3000 : 6000;
 
     Future.delayed(Duration(milliseconds: durasiJedaWaktu), () {
@@ -222,7 +267,7 @@ class _KuisScreenState extends State<KuisScreen> {
             nomorSekarang++;
             jawabanBenarGa = null;
             indexJawabanUser = null;
-            _mulaiTimer(); // Nyalakan kembali detak jam pasir di nomor baru
+            _mulaiTimer(); 
           });
         } else {
           _simpanHasilKuis();

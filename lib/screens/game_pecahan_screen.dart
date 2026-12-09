@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 import '../helpers/audio_helper.dart';
-import 'materi_banding_screen.dart'; 
+import 'materi_banding_screen.dart'; // Membaca ModelVisual & MasterVisualPecahan
 
 class GamePecahanScreen extends StatefulWidget {
   const GamePecahanScreen({super.key});
@@ -67,6 +67,7 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
   void _cekJawaban(int pPilih, int yPilih) {
     if (isCorrect) return;
 
+    // Logika matematika memeriksa kesetaraan nilai pecahan
     if ((pTarget / yTarget - pPilih / yPilih).abs() < 0.01) {
       AudioHelper.playSFX('sfx_benar.mp3');
       setState(() {
@@ -84,7 +85,7 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text("Wah, ukurannya belum pas! Semangat, coba lagi! 💪", 
-          textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold)),
+          textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontFamily: 'Quicksand')),
         backgroundColor: Colors.redAccent,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 1),
@@ -110,7 +111,7 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
             ),
           ),
 
-          // 2. ELEMEN DEKORASI (AWAN & BINTANG MELAYANG)
+          // 2. ELEMEN DEKORASI
           Positioned(top: 50, left: -20, child: Opacity(opacity: 0.5, child: Icon(Icons.cloud, size: 120, color: Colors.white))),
           Positioned(top: 150, right: -30, child: Opacity(opacity: 0.4, child: Icon(Icons.cloud, size: 150, color: Colors.white))),
           Positioned(bottom: 300, left: 30, child: Opacity(opacity: 0.3, child: Icon(Icons.star, size: 30, color: Colors.yellow))),
@@ -119,20 +120,19 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
           SafeArea(
             child: Column(
               children: [
-                // HEADER SKOR DENGAN GELEMBUNG BALIK DAUN BIRU
+                // HEADER SKOR
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // --- UPGRADE SENSASIONAL: TOMBOL GELEMBUNG JELI DAUN BIRU YANG KENYAL ---
                       TombolKenyal(
+                        label: "Keluar",
                         onPressed: () => Navigator.pop(context),
                         child: Container(
-                          padding: const EdgeInsets.all(12), // Hitbox luas pas di jempol anak
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            // Warna biru muda jeli pastel transparan, menyatu manis dengan langit game
                             color: Colors.blue.shade100.withOpacity(0.6),
                             boxShadow: [
                               BoxShadow(
@@ -140,20 +140,18 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               )
-                ],
+                            ],
                           ),
                           child: const Icon(Icons.eco_rounded, color: Colors.blueAccent, size: 26),
                         ),
                       ),
-                      
                       _buildSkorBoard(),
-                      // Balancer kanan agar papan skor berdiri lurus presisi di tengah layar monitor
                       const SizedBox(width: 50),
                     ],
                   ),
                 ),
 
-                // AREA SOAL UTAMA
+                // AREA SOAL UTAMA & DRAG TARGET (PAPAN ATAS)
                 Expanded(
                   child: Center(
                     child: isCorrect
@@ -164,11 +162,12 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
                               Stack(
                                 children: [
                                   Text(
-                                    "Cari pasangan yang\nUKURANNYA SAMA!",
+                                    "Geser Pecahan yang Cocok\nke Dalam Lingkaran Target! 🎯",
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      fontSize: 24,
+                                      fontSize: 22,
                                       fontWeight: FontWeight.w900,
+                                      fontFamily: 'Quicksand',
                                       foreground: Paint()
                                         ..style = PaintingStyle.stroke
                                         ..strokeWidth = 3
@@ -176,32 +175,57 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
                                     ),
                                   ),
                                   const Text(
-                                    "Cari pasangan yang\nUKURANNYA SAMA!",
+                                    "Geser Pecahan yang Cocok\nke Dalam Lingkaran Target! 🎯",
                                     textAlign: TextAlign.center,
                                     style: TextStyle(
-                                      fontSize: 24,
+                                      fontSize: 22,
                                       fontWeight: FontWeight.w900,
+                                      fontFamily: 'Quicksand',
                                       color: Colors.white,
                                     ),
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 40),
+                              const SizedBox(height: 30),
                               
-                              // VISUAL SOAL (MELAYANG)
-                              AnimatedBuilder(
-                                animation: _controller,
-                                child: _buildBubblyCard(
-                                  color: Colors.green.shade700,
-                                  size: 150,
-                                  p: pTarget,
-                                  y: yTarget,
-                                  showText: true,
-                                ),
-                                builder: (context, child) {
-                                  return Transform.translate(
-                                    offset: Offset(0, 15 * _controller.value),
-                                    child: child,
+                              // --- IMPLEMENTASI: DRAG TARGET UTAMA ---
+                              DragTarget<Map<String, int>>(
+                                onAcceptWithDetails: (details) {
+                                  final dataDiterima = details.data;
+                                  _cekJawaban(dataDiterima['p']!, dataDiterima['y']!);
+                                },
+                                builder: (context, candidateData, rejectedData) {
+                                  // Jika ada item yang sedang melayang di atas target, beri efek border bersinar
+                                  bool sedangMelayang = candidateData.isNotEmpty;
+
+                                  return AnimatedBuilder(
+                                    animation: _controller,
+                                    builder: (context, child) {
+                                      return Transform.translate(
+                                        offset: Offset(0, 15 * _controller.value),
+                                        child: child,
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: sedangMelayang ? Colors.amber : Colors.transparent,
+                                          width: 4,
+                                        ),
+                                        boxShadow: sedangMelayang ? [
+                                          BoxShadow(color: Colors.amber.withOpacity(0.6), blurRadius: 20, spreadRadius: 4)
+                                        ] : [],
+                                      ),
+                                      child: _buildBubblyCard(
+                                        color: sedangMelayang ? Colors.amber.shade700 : Colors.green.shade700,
+                                        size: 140,
+                                        p: pTarget,
+                                        y: yTarget,
+                                        showText: true,
+                                      ),
+                                    ),
                                   );
                                 },
                               ),
@@ -210,11 +234,12 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
                   ),
                 ),
 
-                // AREA PILIHAN JAWABAN (DOCK PUTIH)
+                // AREA DOCK PILIHAN JAWABAN DRAGGABLE (DOCK BAWAH)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 35),
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(10, 25, 10, 40),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.9),
+                    color: Colors.white.withOpacity(0.92),
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(50)),
                     boxShadow: [
                       BoxShadow(color: Colors.black12, blurRadius: 20, offset: const Offset(0, -10))
@@ -223,16 +248,36 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: pilihan.map((item) {
-                      return GestureDetector(
-                        onTap: () => _cekJawaban(item['p']!, item['y']!),
-                        child: _buildBubblyCard(
-                          color: Colors.blue.shade700,
-                          size: 70,
-                          p: item['p']!,
-                          y: item['y']!,
-                          showText: true,
-                          small: true,
+                      final Widget dataVisualKartu = _buildBubblyCard(
+                        color: Colors.blue.shade700,
+                        size: 65,
+                        p: item['p']!,
+                        y: item['y']!,
+                        showText: true,
+                        small: true,
+                      );
+
+                      // --- IMPLEMENTASI: DRAGGABLE ELEMENT ---
+                      return Draggable<Map<String, int>>(
+                        data: item, // Data kiriman yang diangkut saat di-drag
+                        feedback: Material(
+                          color: Colors.transparent,
+                          child: Opacity(
+                            opacity: 0.8,
+                            child: _buildBubblyCard(
+                              color: Colors.blue.shade800,
+                              size: 70,
+                              p: item['p']!,
+                              y: item['y']!,
+                              showText: false, // Sembunyikan teks vertikal saat melayang terbang
+                            ),
+                          ),
                         ),
+                        childWhenDragging: Opacity(
+                          opacity: 0.3,
+                          child: dataVisualKartu, // Kartu asli di dock menjadi transparan saat ditarik keluar
+                        ),
+                        child: dataVisualKartu, // Tampilan kartu normal saat diam di dermaga
                       );
                     }).toList(),
                   ),
@@ -261,7 +306,7 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
           const SizedBox(width: 8),
           Text(
             "SKOR: $skor",
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.green),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Colors.green, fontFamily: 'Quicksand'),
           ),
         ],
       ),
@@ -269,18 +314,18 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
   }
 
   Widget _buildPecahanVertikal(int p, int y, Color c, bool small) {
-    double fontSize = small ? 16 : 22;
+    double fontSize = small ? 15 : 20;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text("$p", style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900, color: c)),
+        Text("$p", style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900, color: c, fontFamily: 'Quicksand')),
         Container(
           margin: const EdgeInsets.symmetric(vertical: 2),
           height: 3,
           width: fontSize * 1.3,
           color: c,
         ),
-        Text("$y", style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900, color: c)),
+        Text("$y", style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w900, color: c, fontFamily: 'Quicksand')),
       ],
     );
   }
@@ -297,13 +342,13 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          padding: const EdgeInsets.all(15),
+          padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: Colors.white,
             shape: BoxShape.circle,
             border: Border.all(color: color.withOpacity(0.6), width: 5),
             boxShadow: [
-              BoxShadow(color: color.withOpacity(0.3), blurRadius: 15, offset: const Offset(0, 8)),
+              BoxShadow(color: color.withOpacity(0.25), blurRadius: 12, offset: const Offset(0, 6)),
             ],
           ),
           child: MasterVisualPecahan(
@@ -316,7 +361,7 @@ class _GamePecahanScreenState extends State<GamePecahanScreen> with SingleTicker
           ),
         ),
         if (showText) ...[
-          const SizedBox(height: 15),
+          const SizedBox(height: 10),
           _buildPecahanVertikal(p, y, color, small),
         ]
       ],
@@ -336,7 +381,7 @@ class TombolKenyal extends StatefulWidget {
     super.key, 
     required this.child, 
     required this.onPressed,
-    this.label = "Kembali", // Bawaan default jika tidak diisi
+    this.label = "Kembali", 
   });
 
   @override
@@ -379,17 +424,13 @@ class _TombolKenyalState extends State<TombolKenyal> with SingleTickerProviderSt
       onTapCancel: () => _controller.reverse(),
       child: Transform.scale(
         scale: _scale,
-        // --- KUNCI RAHSIA: Pakai Stack agar Teks melayang tanpa merusak tinggi baris ---
         child: Stack(
           alignment: Alignment.topCenter,
-          clipBehavior: Clip.none, // Memperbolehkan teks keluar dari batas boks
+          clipBehavior: Clip.none, 
           children: [
-            // 1. Ini bulatan gelembung jeli kamu (menjadi patokan tinggi Row utama)
             widget.child, 
-            
-            // 2. Ini teks label yang dipaksa melayang di bawah lingkaran
             Positioned(
-              bottom: -16, // Didorong ke bawah lingkaran sejauh 16 piksel
+              bottom: -16, 
               child: Text(
                 widget.label.toUpperCase(),
                 style: TextStyle(
@@ -397,7 +438,7 @@ class _TombolKenyalState extends State<TombolKenyal> with SingleTickerProviderSt
                   fontWeight: FontWeight.w900,
                   color: Colors.grey.shade600,
                   letterSpacing: 0.5,
-                  // Memberikan efek bayangan halus agar tulisan tetap terbaca jelas di background gradasi
+                  fontFamily: 'Quicksand',
                   shadows: const [
                     Shadow(color: Colors.white, blurRadius: 2, offset: Offset(1, 1))
                   ],

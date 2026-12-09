@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.10.7
@@ -78,6 +78,7 @@ flutter:
     - assets/lottie/onboarding_1.json
     - assets/lottie/onboarding_2.json
     - assets/lottie/onboarding_3.json
+    - assets/lottie/onboarding_4.json
     - assets/lottie/sparkle.json
     - assets/lottie/animasi_awal.json
     - assets/lottie/piala.json
@@ -103,6 +104,7 @@ flutter:
     - assets/images/game_icon.png
     - assets/images/quiz_icon.png
     - assets/images/user_icon.png
+    - assets/images/guide_icon.png
     - assets/images/timbangan.png
     - assets/images/foto_ari.png
     - assets/images/judul_animasi.gif
